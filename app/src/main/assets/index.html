@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Wevlo Studio</title>
+<style>
+  :root {
+    --bg: #0f0d23; --panel: #171433; --panel2: #1f1b42; --border: #2e2960;
+    --accent: #6c47ff; --text: #eef0ff; --muted: #9894c8; --danger: #ff4d6d; --success: #22c55e; --warn: #f59e0b;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body { background: var(--bg); color: var(--text); font-family: system-ui, sans-serif; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+  header { height: 52px; background: var(--panel); border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; padding: 0 12px; }
+  .logo { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 15px; }
+  .logo-badge { background: linear-gradient(135deg, #6c47ff, #38bdf8); width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; font-size: 12px; font-weight: 800; }
+  .btn { background: var(--panel2); color: var(--text); border: 1px solid var(--border); padding: 6px 10px; border-radius: 8px; font-size: 12px; font-weight: 600; }
+  .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn-danger { background: rgba(255,77,109,.15); border-color: rgba(255,77,109,.4); color: #ff8fa3; }
+  .btn-success { background: rgba(34,197,94,.15); border-color: rgba(34,197,94,.4); color: #86efac; }
+  .btn-warn { background: rgba(245,158,11,.15); border-color: rgba(245,158,11,.4); color: #fcd34d; }
+  .content { flex: 1; overflow-y: auto; display: flex; flex-direction: column; }
+  .tab-pane { display: none; flex-direction: column; height: 100%; overflow-y: auto; }
+  .tab-pane.active { display: flex; }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 12px; margin: 10px; }
+  .filter-input { width: 100%; background: var(--bg); border: 1px solid var(--border); color: var(--text); padding: 8px 10px; border-radius: 8px; font-size: 13px; margin: 8px 0; }
+  .tree-row { display: flex; align-items: center; justify-content: space-between; padding: 10px; border-radius: 10px; background: rgba(255,255,255,0.02); margin-bottom: 4px; }
+  .tree-left { display: flex; align-items: center; gap: 8px; font-size: 14px; flex: 1; }
+  .dots-btn { background: transparent; border: none; color: var(--muted); font-size: 18px; width: 32px; height: 32px; }
+  .nested { padding-left: 20px; }
+  .editor-toolbar { display: flex; gap: 6px; padding: 8px; background: var(--panel); border-bottom: 1px solid var(--border); overflow-x: auto; }
+  .editor-area-wrap { flex: 1; display: flex; position: relative; background: #0b091a; }
+  .line-nums { width: 38px; padding: 10px 4px; text-align: right; color: #56508a; font-family: monospace; font-size: 12px; line-height: 1.5; background: #0f0d23; border-right: 1px solid var(--border); }
+  textarea.code-input { flex: 1; background: transparent; color: #e2e8f0; border: none; outline: none; padding: 10px; font-family: monospace; font-size: 12px; line-height: 1.5; white-space: pre; }
+  .shield-overlay { position: absolute; inset: 0; background: rgba(15,13,35,0.95); display: none; flex-direction: column; align-items: center; justify-content: center; gap: 10px; z-index: 20; padding: 20px; text-align: center; }
+  .shield-overlay.active { display: flex; }
+  .symbol-bar { display: flex; gap: 6px; padding: 6px 8px; background: var(--panel); border-top: 1px solid var(--border); overflow-x: auto; }
+  .sym-btn { background: var(--panel2); color: var(--text); border: 1px solid var(--border); min-width: 38px; height: 30px; border-radius: 7px; font-family: monospace; font-weight: 700; }
+  .log-box { background: #080614; border: 1px solid var(--border); border-radius: 10px; padding: 10px; font-family: monospace; font-size: 12px; line-height: 1.5; white-space: pre-wrap; max-height: 240px; overflow-y: auto; }
+  .bottom-nav { display: flex; height: 56px; background: var(--panel); border-top: 1px solid var(--border); align-items: center; justify-content: space-around; }
+  .bnav-item { display: flex; flex-direction: column; align-items: center; font-size: 11px; color: var(--muted); padding: 6px 10px; border-radius: 8px; }
+  .bnav-item.active { color: #fff; background: var(--panel2); }
+  .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.65); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 100; }
+  .modal-backdrop.open { display: flex; }
+  .action-sheet { width: 100%; max-width: 340px; background: #1d193f; border: 1px solid #352e6e; border-radius: 20px; padding: 16px; }
+  .sheet-btn { width: 100%; text-align: left; background: #26214f; border: 1px solid #352e6e; color: #eef0ff; padding: 12px 14px; border-radius: 12px; font-size: 14px; font-weight: 600; margin-top: 8px; }
+  .sheet-btn.danger { background: rgba(255,77,109,0.14); color: #ff8fa3; }
+  #toast { position: fixed; bottom: 68px; left: 50%; transform: translateX(-50%); background: #2d2666; border: 1px solid var(--accent); color: #fff; padding: 8px 14px; border-radius: 99px; font-size: 12px; display: none; z-index: 200; }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo"><div class="logo-badge">&lt;/&gt;</div><span>Wevlo Studio</span></div>
+  <button class="btn btn-primary" onclick="runBuild(false)">▶ Build</button>
+</header>
+
+<main class="content">
+  <section id="tab-files" class="tab-pane active">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h3>Project Explorer</h3>
+        <button class="btn" onclick="createNewFile()">+ File</button>
+      </div>
+      <input id="file-filter" class="filter-input" placeholder="Search files..." oninput="renderExplorer()" />
+      <div id="explorer-tree"></div>
+    </div>
+  </section>
+
+  <section id="tab-editor" class="tab-pane">
+    <div class="editor-toolbar">
+      <button class="btn btn-warn" id="lock-btn" onclick="toggleLock()">🔒 Protect</button>
+      <button class="btn" onclick="selectAllCode()">Select All</button>
+      <button class="btn" onclick="copyCode()">Copy</button>
+      <button class="btn btn-primary" onclick="saveCode()">Save</button>
+    </div>
+    <div class="editor-area-wrap">
+      <div class="line-nums" id="line-nums">1</div>
+      <textarea id="code-editor" class="code-input" spellcheck="false" oninput="onEdit()"></textarea>
+      <div class="shield-overlay" id="shield-overlay">
+        <div style="font-size:32px;">🛡️</div>
+        <h3>Code Protected</h3>
+        <input id="pin-input" type="password" placeholder="PIN (default: 1234)" style="padding:10px;border-radius:8px;border:1px solid var(--border);background:var(--panel);color:#fff;text-align:center;" />
+        <button class="btn btn-primary" onclick="unlockFile()">Unlock</button>
+      </div>
+    </div>
+    <div class="symbol-bar">
+      <button class="sym-btn" onclick="ins('    ')">Tab</button>
+      <button class="sym-btn" onclick="ins('{}')">{ }</button>
+      <button class="sym-btn" onclick="ins('()')">( )</button>
+      <button class="sym-btn" onclick="ins('[]')">[ ]</button>
+      <button class="sym-btn" onclick="ins(';')">;</button>
+      <button class="sym-btn" onclick="ins('=')">=</button>
+    </div>
+  </section>
+
+  <section id="tab-build" class="tab-pane">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <h3>Build Hub</h3>
+        <button class="btn btn-danger" onclick="runBuild(true)">⚠ Test Error</button>
+      </div>
+      <div class="log-box" id="build-log">Ready to build.</div>
+      <div id="dl-box" style="display:none;gap:8px;margin-top:10px;flex-wrap:wrap;">
+        <button class="btn btn-success" onclick="toast('APK Ready!')">⬇ APK</button>
+        <button class="btn btn-primary" onclick="toast('AAB Ready!')">⬇ Play Store AAB</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-settings" class="tab-pane">
+    <div class="card">
+      <h3>🛡️ APK Build Shield</h3>
+      <p style="font-size:12px;color:var(--muted);margin-top:4px;">R8 Obfuscation, String Encryption & Anti-Tamper active in proguard-rules.pro.</p>
+    </div>
+  </section>
+</main>
+
+<nav class="bottom-nav">
+  <div class="bnav-item active" data-tab="files" onclick="switchTab('files')"><span>📁</span><span>Files</span></div>
+  <div class="bnav-item" data-tab="editor" onclick="switchTab('editor')"><span>&lt;/&gt;</span><span>Editor</span></div>
+  <div class="bnav-item" data-tab="build" onclick="switchTab('build')"><span>🚀</span><span>Build</span></div>
+  <div class="bnav-item" data-tab="settings" onclick="switchTab('settings')"><span>🛡️</span><span>Shield</span></div>
+</nav>
+
+<div class="modal-backdrop" id="modal-file" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="action-sheet">
+    <h3 id="mf-title">File</h3>
+    <button class="sheet-btn" onclick="openSelectedFile()">&lt;/&gt; Open</button>
+    <button class="sheet-btn" onclick="renameSelectedFile()">✏️ Rename</button>
+    <button class="sheet-btn danger" onclick="deleteSelectedFile()">🗑️ Delete</button>
+  </div>
+</div>
+
+<div id="toast"></div>
+<script>
+  let ownerPin = "1234", locked = new Set(), activeFile = "app/MainActivity.java", selItem = "";
+  let files = {
+    "app/MainActivity.java": "package com.wevlo.studio;\n\npublic class MainActivity {\n}\n",
+    "build.gradle": "android {\n    compileSdk 34\n}\n"
+  };
+  function toast(m){ const t=document.getElementById("toast"); t.textContent=m; t.style.display="block"; setTimeout(()=>t.style.display="none",1800); }
+  function switchTab(id){
+    document.querySelectorAll(".tab-pane").forEach(p=>p.classList.remove("active"));
+    document.getElementById("tab-"+id).classList.add("active");
+    document.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("active", b.dataset.tab===id));
+  }
+  function renderExplorer(){
+    const q = (document.getElementById("file-filter").value||"").toLowerCase();
+    document.getElementById("explorer-tree").innerHTML = Object.keys(files).filter(f=>f.toLowerCase().includes(q)).map(f=>
+      `<div class="tree-row"><div class="tree-left" onclick="openFile('${f}')">📄 ${f} ${locked.has(f)?'🔒':''}</div><button class="dots-btn" onclick="openSheet('${f}')">⋮</button></div>`
+    ).join("");
+  }
+  function openSheet(f){ selItem=f; document.getElementById("mf-title").textContent=f; document.getElementById("modal-file").classList.add("open"); }
+  function openSelectedFile(){ document.getElementById("modal-file").classList.remove("open"); openFile(selItem); }
+  function renameSelectedFile(){ const n=prompt("New name:",selItem); if(n&&!files[n]){ files[n]=files[selItem]; delete files[selItem]; renderExplorer(); } document.getElementById("modal-file").classList.remove("open"); }
+  function deleteSelectedFile(){ delete files[selItem]; renderExplorer(); document.getElementById("modal-file").classList.remove("open"); }
+  function createNewFile(){ const n=prompt("File name:"); if(n){ files[n]=""; renderExplorer(); openFile(n); } }
+  function openFile(f){ activeFile=f; document.getElementById("code-editor").value=files[f]||""; onEdit(); updLock(); switchTab("editor"); }
+  function onEdit(){ if(!locked.has(activeFile)) files[activeFile]=document.getElementById("code-editor").value; const n=document.getElementById("code-editor").value.split("\n").length; document.getElementById("line-nums").innerHTML=Array.from({length:n},(_,i)=>i+1).join("<br>"); }
+  function ins(s){ if(locked.has(activeFile)) return; const ta=document.getElementById("code-editor"); const p=ta.selectionStart; ta.value=ta.value.slice(0,p)+s+ta.value.slice(p); ta.selectionStart=ta.selectionEnd=p+(s.length===2?1:s.length); onEdit(); }
+  function selectAllCode(){ document.getElementById("code-editor").select(); }
+  function copyCode(){ if(!locked.has(activeFile)){ navigator.clipboard?.writeText(document.getElementById("code-editor").value); toast("Copied"); } }
+  function saveCode(){ toast("Saved"); }
+  function updLock(){ const l=locked.has(activeFile); document.getElementById("shield-overlay").classList.toggle("active",l); document.getElementById("lock-btn").textContent=l?"🔓 Unlock":"🔒 Protect"; }
+  function toggleLock(){ if(locked.has(activeFile)) toast("Enter PIN"); else { locked.add(activeFile); updLock(); renderExplorer(); } }
+  function unlockFile(){ if(document.getElementById("pin-input").value===ownerPin){ locked.delete(activeFile); updLock(); renderExplorer(); toast("Unlocked"); } else toast("Wrong PIN"); }
+  function runBuild(err){
+    switchTab("build");
+    const box=document.getElementById("build-log"), dl=document.getElementById("dl-box");
+    dl.style.display="none";
+    box.textContent="[Wevlo Build] Running Gradle...\n";
+    setTimeout(()=>{
+      if(err) box.textContent += "ERROR: MainActivity.java:14 ';' expected\nBUILD FAILED";
+      else { box.textContent += "BUILD SUCCESSFUL! APK & AAB ready."; dl.style.display="flex"; }
+    }, 500);
+  }
+  renderExplorer(); openFile(activeFile); switchTab("files");
+</script>
+</body>
+</html>
